@@ -14,8 +14,8 @@ function canShareFiles() {
 }
 
 export default function EndCard({ won, foundCount, totalWords, score, meldsLeft, stats, emberEarned, shareResult, onShare, onCopy, onClose }) {
-  // Draw the share card once per result; the preview and the share both
-  // use the same PNG.
+  // Draw the share card once per result, ready for the share sheet; it
+  // isn't shown on screen.
   const [card, setCard] = useState(null); // { blob, url }
   useEffect(() => {
     let url = null;
@@ -74,11 +74,29 @@ export default function EndCard({ won, foundCount, totalWords, score, meldsLeft,
           Played {stats.gamesPlayed} &middot; won {stats.gamesWon}
           {stats.gamesPlayed > 0 && ` (${Math.round((stats.gamesWon / stats.gamesPlayed) * 100)}%)`}
         </p>
-        <div className="h-[clamp(130px,27svh,250px)] aspect-[4/5] mx-auto mb-4 rounded-xl overflow-hidden border border-tile-edge bg-bone">
-          {card && <img src={card.url} alt="Your MELD result card" className="w-full h-full block animate-fade-in" />}
+        {/* The result at a glance, the same stack the share carries. The
+            full card image is only drawn for sharing, never shown here. */}
+        <div className="w-fit min-w-[210px] mx-auto mb-4 py-3 px-5 rounded-2xl bg-white/60 border border-dashed border-tile-edge flex flex-col items-center gap-1.5">
+          <div className="text-[22px] leading-none tracking-[0.08em]">
+            {shareResult.medal && <span className="mr-1.5">{shareResult.medal.emoji}</span>}
+            {'🧩'.repeat(shareResult.foundCount)}
+          </div>
+          {shareResult.costs.length > 0 && (
+            <div className="text-[15px] leading-none tracking-[0.12em]">
+              {shareResult.costs.map(c => (c === 'x' ? '❌' : '💡')).join('')}
+            </div>
+          )}
+          <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-full bg-coral-mist border border-[#F0C9BE] px-3 py-1 text-[13px] font-semibold text-ink">
+            {shareResult.sticker.emoji} {shareResult.sticker.label}
+          </span>
+          <span className="text-[12px] text-muted">
+            {shareResult.won
+              ? `${shareResult.totalWords} words · ${shareResult.moves} moves`
+              : `${shareResult.foundCount} of ${shareResult.totalWords} words`}
+          </span>
         </div>
         <button className={`${PRIMARY_BTN} text-lg px-6 py-3`} onClick={() => onShare(card?.blob)}>
-          {filesOk ? 'Share card' : 'Save card'}
+          {filesOk ? 'Share' : 'Save card'}
         </button>
         <button
           className="mt-3 mx-auto block bg-transparent border-none cursor-pointer text-[13px] font-semibold text-muted underline underline-offset-2 hover:text-ink-soft"
