@@ -27,7 +27,7 @@ function canNativeShare() {
 // One full game of MELD. Remounted (via key) when the puzzle changes —
 // entering/leaving practice or dealing a new practice puzzle.
 // `ephemeral` games never save progress or touch the streak.
-export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast, onHelp, onWordmarkTap, onNewPractice }) {
+export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast, onHelp, onWordmarkTap, onNewPractice, onEndCardChange }) {
   const saved = useMemo(
     () => (ephemeral ? null : loadGameState(puzzle.day)),
     [puzzle, ephemeral],
@@ -106,6 +106,8 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
   const [score, setScore] = useState(() => saved?.score ?? 0);
   const [over, setOver] = useState(() => saved?.over ?? false);
   const [showEndCard, setShowEndCard] = useState(false);
+  // Lets the app keep floating extras (the Home Screen nudge) off the result.
+  useEffect(() => { onEndCardChange?.(showEndCard); }, [showEndCard, onEndCardChange]);
   const [revealed, setRevealed] = useState(() => saved?.revealed ?? []);
 
   // UI state
