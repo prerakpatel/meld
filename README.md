@@ -40,7 +40,7 @@ Anonymous, cookie-free, and **inert until configured** — the game runs identic
 1. Create a free account at [cloud.umami.is](https://cloud.umami.is) → Add website → `meld.bythesquare.app` → copy the **Website ID**.
 2. In Vercel: Project → Settings → Environment Variables → add `VITE_UMAMI_WEBSITE_ID` = that ID → redeploy.
 
-Dashboard then shows visitors, visits, average time, plus custom events: `game_finished` (result, day, melds_left, hints_used, player new/returning — self-reported by the device, no user tracking), `hint_used`, and `share` (native vs copy). Practice games and dev previews are never tracked; local dev never loads the script.
+Dashboard then shows visitors, visits, average time, plus custom events: `game_finished` (result, day, melds_left, hints_used, player new/returning — self-reported by the device, no user tracking), `hint_used`, and `share` (image, native text, save, or copy). Practice games and dev previews are never tracked; local dev never loads the script.
 
 ## Testing tricks
 

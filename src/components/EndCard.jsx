@@ -1,7 +1,41 @@
+import { useEffect, useState } from 'react';
 import { PRIMARY_BTN } from './styles';
 import emberFlame from '../assets/ember.webp';
+import { drawShareCard, cardBlob } from '../lib/shareCard';
 
-export default function EndCard({ won, foundCount, totalWords, score, meldsLeft, stats, emberEarned, shareText, canShare, onShare, onCopy, onClose }) {
+// Can this browser hand an image file to the OS share sheet?
+function canShareFiles() {
+  if (typeof navigator === 'undefined' || !navigator.canShare || typeof File === 'undefined') return false;
+  try {
+    return navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
+  } catch {
+    return false;
+  }
+}
+
+export default function EndCard({ won, foundCount, totalWords, score, meldsLeft, stats, emberEarned, shareResult, onShare, onCopy, onClose }) {
+  // Draw the share card once per result; the preview and the share both
+  // use the same PNG.
+  const [card, setCard] = useState(null); // { blob, url }
+  useEffect(() => {
+    let url = null;
+    let cancelled = false;
+    drawShareCard(document.createElement('canvas'), shareResult)
+      .then(cardBlob)
+      .then(blob => {
+        if (cancelled) return;
+        url = URL.createObjectURL(blob);
+        setCard({ blob, url });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [shareResult]);
+
+  const filesOk = canShareFiles();
+
   return (
     <>
       <div className="fixed inset-0 bg-[rgba(237,232,223,0.85)] backdrop-blur-sm z-50 animate-fade-in" onClick={onClose} />
@@ -40,26 +74,18 @@ export default function EndCard({ won, foundCount, totalWords, score, meldsLeft,
           Played {stats.gamesPlayed} &middot; won {stats.gamesWon}
           {stats.gamesPlayed > 0 && ` (${Math.round((stats.gamesWon / stats.gamesPlayed) * 100)}%)`}
         </p>
-        <div className="font-mono text-[15px] tracking-widest bg-white/60 border border-dashed border-tile-edge rounded-xl p-3 mb-4 whitespace-pre-line text-left">
-          {shareText}
+        <div className="h-[clamp(130px,27svh,250px)] aspect-[4/5] mx-auto mb-4 rounded-xl overflow-hidden border border-tile-edge bg-bone">
+          {card && <img src={card.url} alt="Your MELD result card" className="w-full h-full block animate-fade-in" />}
         </div>
-        {canShare ? (
-          <>
-            <button className={`${PRIMARY_BTN} text-lg px-6 py-3`} onClick={onShare}>
-              Share result
-            </button>
-            <button
-              className="mt-3 mx-auto block bg-transparent border-none cursor-pointer text-[13px] font-semibold text-muted underline underline-offset-2 hover:text-ink-soft"
-              onClick={onCopy}
-            >
-              Copy instead
-            </button>
-          </>
-        ) : (
-          <button className={`${PRIMARY_BTN} text-lg px-6 py-3`} onClick={onCopy}>
-            Copy result
-          </button>
-        )}
+        <button className={`${PRIMARY_BTN} text-lg px-6 py-3`} onClick={() => onShare(card?.blob)}>
+          {filesOk ? 'Share card' : 'Save card'}
+        </button>
+        <button
+          className="mt-3 mx-auto block bg-transparent border-none cursor-pointer text-[13px] font-semibold text-muted underline underline-offset-2 hover:text-ink-soft"
+          onClick={onCopy}
+        >
+          Copy as text
+        </button>
       </div>
     </>
   );

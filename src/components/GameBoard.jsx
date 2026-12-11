@@ -9,6 +9,7 @@ import EndCard from './EndCard';
 import { LightbulbIcon } from './icons';
 import emberFlame from '../assets/ember.webp';
 import { PRIMARY_BTN, SECONDARY_BTN } from './styles';
+import { shareTextFor, dateLabelFor } from '../lib/shareCard';
 
 const START_MELDS = 4;
 const PTS_PER_WORD = 20;
@@ -297,23 +298,21 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
     }
   };
 
-  // Share card, kept deliberately minimal: a one-word verdict (which still
-  // encodes how cleanly you played — it's derived from melds left), the word
-  // grid with the keystone in gold, and a words-found count. Spoiler-free;
-  // score and streak stay in the end card but don't travel.
-  const shareText = useMemo(() => {
-    const won = found.length === totalWords;
-    const grid = wordOrder.map(k => {
-      if (found.includes(k)) return validWords[k].key ? '🟨' : '🟩';
-      return '⬜';
-    }).join('');
-    const verdict = !won ? 'Out of melds'
-      : melds >= 4 ? 'Flawless ☕'
-      : melds === 3 ? 'Clean'
-      : melds === 2 ? 'Steady'
-      : 'Clutch';
-    return `MELD #${puzzle.day} · ${verdict}\n${grid} ${found.length}/${totalWords} words`;
-  }, [puzzle, wordOrder, validWords, found, totalWords, melds]);
+  // What the share card and share text are made of. Spoiler-free by
+  // construction: counts and flags only, never a word.
+  const shareResult = useMemo(() => ({
+    day: puzzle.day,
+    dateLabel: dateLabelFor(now),
+    won: found.length === totalWords,
+    foundCount: found.length,
+    totalWords,
+    meldsLeft: melds,
+    totalMelds: START_MELDS,
+    keystoneFound: found.some(k => validWords[k].key),
+    streak: stats.currentStreak,
+  }), [puzzle, now, found, totalWords, melds, validWords, stats]);
+
+  const shareText = useMemo(() => shareTextFor(shareResult), [shareResult]);
 
   // Pasting plain text can't unfurl a preview, so the copied version carries
   // the link as a last line; the native share sheet passes it separately.
@@ -330,17 +329,37 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
     }
   };
 
-  // The OS share sheet: the result plus the link, which unfurls into the
-  // MELD preview card in Messages, WhatsApp, and social apps.
-  const shareResult = async () => {
-    if (!canNativeShare()) return copyResult();
+  // Desktop (and anything without file sharing): save the card as a PNG.
+  const saveCard = (blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `meld-${puzzle.day}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast('Card saved', 'good');
+    if (!ephemeral) track('share', { method: 'save', day: puzzle.day });
+  };
+
+  // The OS share sheet with the card image attached — post it to Instagram,
+  // drop it in a group chat, or Save Image. Where files can't be shared
+  // (most desktops), the card is saved instead; with no card yet, the text
+  // goes through the share sheet or the clipboard.
+  const shareCard = async (blob) => {
+    const file = blob && new File([blob], `meld-${puzzle.day}.png`, { type: 'image/png' });
+    const withFile = file && navigator.canShare?.({ files: [file] });
+    if (!withFile && blob) return saveCard(blob);
+    if (!withFile && !canNativeShare()) return copyResult();
     try {
-      await navigator.share({ text: shareText, url: SHARE_URL });
-      if (!ephemeral) track('share', { method: 'native', day: puzzle.day });
+      await navigator.share(withFile
+        ? { files: [file], text: `${shareText}\n${SHARE_URL}` }
+        : { text: shareText, url: SHARE_URL });
+      if (!ephemeral) track('share', { method: withFile ? 'image' : 'native', day: puzzle.day });
     } catch (err) {
       // Dismissing the sheet isn't a failure worth reporting.
       if (err?.name === 'AbortError') return;
-      copyResult();
+      if (blob) saveCard(blob); else copyResult();
     }
   };
 
@@ -442,9 +461,8 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
           meldsLeft={melds}
           stats={stats}
           emberEarned={!ephemeral && found.length === totalWords && melds === START_MELDS}
-          shareText={shareText}
-          canShare={canNativeShare()}
-          onShare={shareResult}
+          shareResult={shareResult}
+          onShare={shareCard}
           onCopy={copyResult}
           onClose={() => setShowEndCard(false)}
         />
