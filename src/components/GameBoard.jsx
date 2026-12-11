@@ -9,7 +9,7 @@ import EndCard from './EndCard';
 import { LightbulbIcon } from './icons';
 import emberFlame from '../assets/ember.webp';
 import { PRIMARY_BTN, SECONDARY_BTN } from './styles';
-import { shareTextFor, dateLabelFor } from '../lib/shareCard';
+import { shareTextFor, summarizeRound } from '../lib/shareCard';
 
 const START_MELDS = 4;
 const PTS_PER_WORD = 20;
@@ -120,12 +120,21 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
   const [hints, setHints] = useState(() => saved?.hints ?? []);
   const activeHint = hints.find(h => !found.includes(h.key)) ?? null;
 
+  // The round's anonymous play-by-play, for the share card: one entry per
+  // event, never a word. ['w', isKeystone, ts] word found · ['x', 0, ts]
+  // miss · ['h', 0, ts] paid hint · ['f', 0, ts] free (Ember) hint.
+  // Games saved before this existed have no log (null); the share then
+  // falls back to counts.
+  const [log, setLog] = useState(() => saved ? (saved.log ?? null) : []);
+  const logEvent = (type, isKey = false) =>
+    setLog(l => (l ? [...l, [type, isKey ? 1 : 0, Date.now()]] : l));
+
   // Every meaningful change is saved immediately, so closing the tab or
   // refreshing resumes the same game (and can't be used to retry a bad day).
   useEffect(() => {
     if (ephemeral) return;
-    saveGameState({ day: puzzle.day, found, melds, score, over, revealed, hints, order });
-  }, [puzzle, ephemeral, found, melds, score, over, revealed, hints, order]);
+    saveGameState({ day: puzzle.day, found, melds, score, over, revealed, hints, order, log });
+  }, [puzzle, ephemeral, found, melds, score, over, revealed, hints, order, log]);
 
   const showToast = (msg, type = '') => {
     setToast({ show: true, msg, type });
@@ -207,6 +216,7 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
       // Correct meld
       const newFound = [...found, k];
       setFound(newFound);
+      logEvent('w', validWords[k].key);
 
       const pts = PTS_PER_WORD + (validWords[k].key ? PTS_KEYSTONE : 0) + melds;
       setScore(s => s + pts);
@@ -231,6 +241,7 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
       // Wrong meld
       const newMelds = melds - 1;
       setMelds(newMelds);
+      logEvent('x');
       setShaking(true);
       setTimeout(() => setShaking(false), 400);
       showToast('Not a word — meld spent.', 'err');
@@ -269,6 +280,7 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
     const clue = w.def ?? `starts with “${target.split('+')[0]}”`;
 
     setHints(h => [...h, { key: target, clue }]);
+    logEvent(emberAvailable ? 'f' : 'h');
     if (emberAvailable) {
       setEmberAvailable(false);
       consumeEmber(now);
@@ -300,17 +312,18 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
 
   // What the share card and share text are made of. Spoiler-free by
   // construction: counts and flags only, never a word.
-  const shareResult = useMemo(() => ({
+  const shareResult = useMemo(() => summarizeRound({
     day: puzzle.day,
-    dateLabel: dateLabelFor(now),
-    won: found.length === totalWords,
+    now,
+    log,
     foundCount: found.length,
     totalWords,
     meldsLeft: melds,
     totalMelds: START_MELDS,
+    hintsUsed: hints.length,
     keystoneFound: found.some(k => validWords[k].key),
     streak: stats.currentStreak,
-  }), [puzzle, now, found, totalWords, melds, validWords, stats]);
+  }), [puzzle, now, log, found, totalWords, melds, hints, validWords, stats]);
 
   const shareText = useMemo(() => shareTextFor(shareResult), [shareResult]);
 
