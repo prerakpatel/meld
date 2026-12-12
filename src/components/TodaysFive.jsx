@@ -16,8 +16,8 @@ function LedgerSlot({ number, word, isKey, state, hinted, onSeatTap }) {
           hinted
             ? 'border-coral'
             : isKey
-              ? 'border-[#F0C9BE]'
-              : 'border-[#cfc7b8]'
+              ? 'border-coral-edge'
+              : 'border-dash'
         }`}
         onClick={() => onSeatTap(isKey)}
         aria-label={isKey ? 'Seat for the keystone word' : `Seat for word ${number}`}
@@ -36,10 +36,10 @@ function LedgerSlot({ number, word, isKey, state, hinted, onSeatTap }) {
     <span
       className={`h-(--seed-h) px-3 rounded-full border-[1.5px] flex items-center gap-1.5 animate-flyin ${
         missed
-          ? 'bg-transparent border-dashed border-[#cfc7b8]'
+          ? 'bg-transparent border-dashed border-dash'
           : isKey
             ? 'bg-coral-mist border-coral'
-            : 'bg-white border-tile-edge'
+            : 'bg-card border-tile-edge'
       }`}
     >
       {isKey && <span className={missed ? 'text-muted' : 'text-coral'}><KeyIcon className="block" /></span>}
@@ -54,7 +54,7 @@ export default function TodaysFive({ wordOrder, validWords, found, revealed, hin
   const foundCount = wordOrder.filter((k) => found.includes(k)).length;
 
   return (
-    <section className="w-full border-t border-[#DCD5C7] pt-2">
+    <section className="w-full border-t border-rule pt-2">
       <div className="flex items-baseline justify-between mb-1.5 px-1">
         <h3 className="text-[10px] tracking-[0.16em] uppercase text-muted font-bold m-0">Today&rsquo;s five</h3>
         <span className="text-[10px] tracking-[0.16em] uppercase text-muted font-bold">{foundCount}/5</span>

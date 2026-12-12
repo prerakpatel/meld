@@ -1,7 +1,7 @@
 import { KeyIcon } from './icons';
 import { PRIMARY_BTN } from './styles';
 
-const MINI_TILE = 'inline-flex items-center justify-center h-7 px-2 rounded-lg bg-white border-2 border-charcoal shadow-[2px_2px_0_#1a1a1a] font-slab text-[13px] font-bold text-charcoal';
+const MINI_TILE = 'inline-flex items-center justify-center h-7 px-2 rounded-lg bg-card border-2 border-line shadow-[2px_2px_0_var(--color-line)] font-slab text-[13px] font-bold text-charcoal';
 
 function Rule({ children }) {
   return <li className="text-[13px] leading-snug text-ink-soft">{children}</li>;
@@ -10,10 +10,10 @@ function Rule({ children }) {
 export default function HowToPlay({ onClose }) {
   return (
     <>
-      <div className="fixed inset-0 bg-[rgba(237,232,223,0.85)] backdrop-blur-sm z-50 animate-fade-in" onClick={onClose} />
+      <div className="fixed inset-0 bg-scrim backdrop-blur-sm z-50 animate-fade-in" onClick={onClose} />
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-[380px] max-h-[92svh] overflow-y-auto pt-6 px-6 pb-5 bg-tile border border-tile-edge rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.1),0_1px_3px_rgba(0,0,0,0.05)] animate-flyin-slow z-[100]">
         <button
-          className="absolute top-4 right-4 bg-transparent border-none text-[28px] text-muted cursor-pointer w-9 h-9 flex items-center justify-center rounded-full leading-none transition-all duration-200 hover:bg-[#E0D2BB] hover:text-ink active:scale-90"
+          className="absolute top-4 right-4 bg-transparent border-none text-[28px] text-muted cursor-pointer w-9 h-9 flex items-center justify-center rounded-full leading-none transition-all duration-200 hover:bg-ring hover:text-ink active:scale-90"
           onClick={onClose}
           aria-label="Close"
         >

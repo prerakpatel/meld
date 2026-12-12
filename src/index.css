@@ -17,6 +17,22 @@
   --color-charcoal: #1a1a1a;
   --color-muted: #a39c93;
 
+  /* Roles that flip at night (see the dark block below). */
+  --color-card: #ffffff;        /* tiles, console, found-word pills */
+  --color-line: #1a1a1a;        /* letterpress outline + hard shadow */
+  --color-on-coral: #1a1a1a;    /* lettering on coral buttons */
+  --color-coral-edge: #F0C9BE;
+  --color-hint-bg: #fdf5f3;
+  --color-hint-edge: #e3c4be;
+  --color-ring: #E0D2BB;        /* spent meld dots, close-button hover */
+  --color-dash: #cfc7b8;        /* empty seats */
+  --color-rule: #DCD5C7;
+  --color-faint: #c9c1b1;
+  --color-btn-edge: #d1c8b8;
+  --color-scrim: rgba(237, 232, 223, 0.85);
+  --color-toast: #1a1a1a;
+  --color-toast-good: #545C36;
+
   --font-slab: 'Zilla Slab', 'Rockwell', serif;
   --font-display: 'Alfa Slab One', 'Rockwell', serif;
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -78,6 +94,43 @@
     }
   }
 
+  /* MELD at night: the same warm paper, turned down. Espresso instead of
+     bone, cream ink instead of charcoal, coral stays coral. Follows the
+     phone's own light/dark setting. */
+  :root {
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bone: #1B1713;
+      --color-ink: #EFE7DA;
+      --color-ink-soft: #BDB09C;
+      --color-charcoal: #F3ECE0;
+      --color-muted: #948878;
+      --color-coral-deep: #FF9A7C;
+      --color-coral-mist: #3A231B;
+      --color-moss-deep: #BAC58C;
+      --color-moss-mist: #262B1C;
+      --color-tile: #26201A;
+      --color-tile-edge: #3E352B;
+      --color-paper-deep: #221D18;
+      --color-paper-line: #3A3129;
+
+      --color-card: #2E2720;
+      --color-line: #CFC0A6;
+      --color-coral-edge: #6E3829;
+      --color-hint-bg: #2C1D17;
+      --color-hint-edge: #6E3829;
+      --color-ring: #4A3F33;
+      --color-dash: #554A3D;
+      --color-rule: #3A3129;
+      --color-faint: #5E5447;
+      --color-btn-edge: #4E4438;
+      --color-scrim: rgba(20, 17, 14, 0.82);
+      --color-toast: #3A3129;
+    }
+  }
+
   html,
   body,
   #root {
@@ -100,8 +153,8 @@
 
 @keyframes flash {
   0%, 100% {
-    background-color: #ffffff;
-    color: #1a1a1a;
+    background-color: var(--color-card);
+    color: var(--color-charcoal);
   }
   40% {
     background-color: var(--color-coral);

@@ -430,7 +430,7 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
                   <span className="material-symbols-rounded text-[15px] leading-none mr-1" aria-hidden="true">shuffle</span>
                   Shuffle
                 </button>
-                <button className={`${SECONDARY_BTN} px-3.5 text-coral-deep border-[#e3c4be] bg-[#fdf5f3] flex items-center`} onClick={handleHint}>
+                <button className={`${SECONDARY_BTN} px-3.5 text-coral-deep border-hint-edge bg-hint-bg flex items-center`} onClick={handleHint}>
                   <LightbulbIcon /> {emberAvailable ? (
                     <>Hint — free <img src={emberFlame} alt="" className="w-[15px] h-[15px] ml-1" /></>
                   ) : 'Hint (-1 meld)'}
@@ -484,7 +484,7 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
       )}
 
       <div
-        className={`fixed left-1/2 -translate-x-1/2 text-white text-sm font-semibold px-6 py-3 rounded-xl transition-all duration-200 z-[90] ${toast.show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3 pointer-events-none'} ${toast.type === 'err' ? 'bg-err' : toast.type === 'good' ? 'bg-moss-deep' : 'bg-charcoal'}`}
+        className={`fixed left-1/2 -translate-x-1/2 text-white text-sm font-semibold px-6 py-3 rounded-xl transition-all duration-200 z-[90] ${toast.show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3 pointer-events-none'} ${toast.type === 'err' ? 'bg-err' : toast.type === 'good' ? 'bg-toast-good' : 'bg-toast'}`}
         style={{ top: 'calc(64px + env(safe-area-inset-top))' }}
       >
         {toast.msg}

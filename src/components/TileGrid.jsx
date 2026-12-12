@@ -55,7 +55,7 @@ export default function TileGrid({ tiles, selectedChunks, flashChunks, over, cel
             className={`${TILE_BANK} ${
               quiet
                 ? 'bg-paper-deep border-paper-line text-muted shadow-none pointer-events-none'
-                : 'bg-white border-charcoal text-charcoal cursor-pointer shadow-[3px_4px_0_#1a1a1a] active:translate-x-[3px] active:translate-y-[4px] active:shadow-none'
+                : 'bg-card border-line text-charcoal cursor-pointer shadow-[3px_4px_0_var(--color-line)] active:translate-x-[3px] active:translate-y-[4px] active:shadow-none'
             } ${isSelected ? 'opacity-30 pointer-events-none' : ''} ${isFlashing ? 'animate-flash' : ''}`}
             style={celebrate ? { animationDelay: `${i * 70}ms` } : undefined}
             onClick={() => onPick(t)}
