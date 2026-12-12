@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PRIMARY_BTN } from './styles';
 import emberFlame from '../assets/ember.webp';
 import { drawShareCard, cardBlob } from '../lib/shareCard';
+import { usePrefersDark } from '../lib/theme';
 
 const MEDAL_NAMES = { '🥇': 'Gold', '🥈': 'Silver', '🥉': 'Bronze', '🏅': 'Medal' };
 
@@ -17,12 +18,13 @@ function canShareFiles() {
 
 export default function EndCard({ won, foundCount, totalWords, score, meldsLeft, stats, emberEarned, shareResult, onShare, onCopy, onClose }) {
   // Draw the share card once per result, ready for the share sheet; it
-  // isn't shown on screen.
+  // isn't shown on screen. It matches the mode the game is in.
+  const dark = usePrefersDark();
   const [card, setCard] = useState(null); // { blob, url }
   useEffect(() => {
     let url = null;
     let cancelled = false;
-    drawShareCard(document.createElement('canvas'), shareResult)
+    drawShareCard(document.createElement('canvas'), shareResult, { dark })
       .then(cardBlob)
       .then(blob => {
         if (cancelled) return;
@@ -34,16 +36,16 @@ export default function EndCard({ won, foundCount, totalWords, score, meldsLeft,
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [shareResult]);
+  }, [shareResult, dark]);
 
   const filesOk = canShareFiles();
 
   return (
     <>
-      <div className="fixed inset-0 bg-[rgba(237,232,223,0.85)] backdrop-blur-sm z-50 animate-fade-in" onClick={onClose} />
+      <div className="fixed inset-0 bg-scrim backdrop-blur-sm z-50 animate-fade-in" onClick={onClose} />
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-[380px] max-h-[94svh] overflow-y-auto pt-6 px-6 pb-6 bg-tile border border-tile-edge rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.1),0_1px_3px_rgba(0,0,0,0.05)] text-center animate-flyin-slow z-[100]">
         <button
-          className="absolute top-4 right-4 bg-transparent border-none text-[28px] text-muted cursor-pointer w-9 h-9 flex items-center justify-center rounded-full leading-none transition-all duration-200 hover:bg-[#E0D2BB] hover:text-ink active:scale-90"
+          className="absolute top-4 right-4 bg-transparent border-none text-[28px] text-muted cursor-pointer w-9 h-9 flex items-center justify-center rounded-full leading-none transition-all duration-200 hover:bg-ring hover:text-ink active:scale-90"
           onClick={onClose}
           aria-label="Close"
         >
@@ -62,7 +64,7 @@ export default function EndCard({ won, foundCount, totalWords, score, meldsLeft,
             className="flex flex-col items-center mb-3 animate-flyin-slow"
             style={{ animationDelay: '450ms', animationFillMode: 'both' }}
           >
-            <span className="w-12 h-12 rounded-full bg-coral-mist border border-[#F0C9BE] flex items-center justify-center">
+            <span className="w-12 h-12 rounded-full bg-coral-mist border border-coral-edge flex items-center justify-center">
               <img src={emberFlame} alt="" className="w-8 h-8" />
             </span>
             <span className="text-[11px] tracking-[0.16em] uppercase font-bold text-coral-deep mt-1.5">Ember earned</span>
@@ -73,7 +75,7 @@ export default function EndCard({ won, foundCount, totalWords, score, meldsLeft,
             className="flex flex-col items-center mb-3 animate-flyin-slow"
             style={{ animationDelay: '450ms', animationFillMode: 'both' }}
           >
-            <span className={`w-12 h-12 rounded-full bg-coral-mist border border-[#F0C9BE] flex items-center justify-center ${shareResult.medal ? 'text-[26px]' : 'text-[16px]'} leading-none font-slab font-bold text-ink`}>
+            <span className={`w-12 h-12 rounded-full bg-coral-mist border border-coral-edge flex items-center justify-center ${shareResult.medal ? 'text-[26px]' : 'text-[16px]'} leading-none font-slab font-bold text-ink`}>
               {shareResult.medal ? shareResult.medal.emoji : `${foundCount}/${totalWords}`}
             </span>
             <span className="text-[11px] tracking-[0.16em] uppercase font-bold text-coral-deep mt-1.5">

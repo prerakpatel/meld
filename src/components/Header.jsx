@@ -33,7 +33,7 @@ export default function Header({ meldsLeft, totalMelds, score, dayNumber, theme,
             {Array.from({ length: totalMelds }).map((_, i) => (
               <span
                 key={i}
-                className={`w-3.5 h-3.5 rounded-full transition-all duration-300 ${i >= meldsLeft ? 'bg-[#E0D2BB] scale-[0.62]' : 'bg-coral'}`}
+                className={`w-3.5 h-3.5 rounded-full transition-all duration-300 ${i >= meldsLeft ? 'bg-ring scale-[0.62]' : 'bg-coral'}`}
               ></span>
             ))}
             {ember && (

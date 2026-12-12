@@ -21,7 +21,7 @@ const ShareGlyph = () => (
 // renders and it stays sharp at any size.
 const MeldTile = () => (
   <svg viewBox="2 4 59 57" aria-hidden="true" className="shrink-0 block w-[46px] h-[46px] max-[340px]:w-[40px] max-[340px]:h-[40px]">
-    <rect x="9" y="13" width="50" height="46" rx="13" fill="#1a1a1a" />
+    <rect x="9" y="13" width="50" height="46" rx="13" style={{ fill: 'var(--color-line)' }} />
     <rect x="4" y="6" width="50" height="46" rx="13" fill="#F8704E" stroke="#1a1a1a" strokeWidth="4" />
     <line x1="29" y1="8" x2="29" y2="50" stroke="#c24d34" strokeWidth="2.5" />
     <text x="29" y="41" textAnchor="middle" fontFamily="'Alfa Slab One','Rockwell','Zilla Slab',serif" fontWeight="900" fontSize="30" fill="#1a1a1a">M</text>
@@ -86,7 +86,7 @@ export default function HomeScreenNudge({ paused }) {
       className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 animate-flyin-slow"
       style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
     >
-      <div className="flex items-center gap-3 max-[340px]:gap-2 bg-tile border-2 border-charcoal rounded-2xl pl-3 pr-1.5 py-2.5 shadow-[3px_4px_0_#1a1a1a]">
+      <div className="flex items-center gap-3 max-[340px]:gap-2 bg-tile border-2 border-line rounded-2xl pl-3 pr-1.5 py-2.5 shadow-[3px_4px_0_var(--color-line)]">
         <MeldTile />
 
         <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ export default function HomeScreenNudge({ paused }) {
 
         {platform !== 'ios' && (
           <button
-            className="shrink-0 font-slab font-bold text-[15px] text-charcoal bg-coral rounded-lg border-2 border-charcoal px-3.5 max-[340px]:px-3 py-1 shadow-[2px_3px_0_#1a1a1a] transition-[transform,box-shadow] duration-100 active:translate-x-[2px] active:translate-y-[3px] active:shadow-none cursor-pointer"
+            className="shrink-0 font-slab font-bold text-[15px] text-on-coral bg-coral rounded-lg border-2 border-line px-3.5 max-[340px]:px-3 py-1 shadow-[2px_3px_0_var(--color-line)] transition-[transform,box-shadow] duration-100 active:translate-x-[2px] active:translate-y-[3px] active:shadow-none cursor-pointer"
             onClick={add}
           >
             Add
