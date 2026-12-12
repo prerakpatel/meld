@@ -5,6 +5,7 @@ import { getVerifiedDate } from './lib/serverTime';
 import { hasSeenHowTo, markHowToSeen } from './lib/storage';
 import GameBoard from './components/GameBoard';
 import HowToPlay from './components/HowToPlay';
+import HomeScreenNudge from './components/HomeScreenNudge';
 
 // Dev-only day previews are ephemeral (never saved) like practice games.
 const isDevDayOverride = import.meta.env.DEV
@@ -35,6 +36,7 @@ export default function App() {
   const [practicePuzzle, setPracticePuzzle] = useState(null);
   const [dealNonce, setDealNonce] = useState(0);
   const [mountToast, setMountToast] = useState(null);
+  const [endCardOpen, setEndCardOpen] = useState(false);
   const taps = useRef({ count: 0, last: 0 });
 
   const handleWordmarkTap = () => {
@@ -103,9 +105,12 @@ export default function App() {
         onHelp={() => setShowHelp(true)}
         onWordmarkTap={handleWordmarkTap}
         onNewPractice={dealNewPractice}
+        onEndCardChange={setEndCardOpen}
       />
 
       {showHelp && <HowToPlay onClose={closeHelp} />}
+
+      <HomeScreenNudge paused={showHelp || endCardOpen} />
     </>
   );
 }
