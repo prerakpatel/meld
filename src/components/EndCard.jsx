@@ -3,6 +3,8 @@ import { PRIMARY_BTN } from './styles';
 import emberFlame from '../assets/ember.webp';
 import { drawShareCard, cardBlob } from '../lib/shareCard';
 
+const MEDAL_NAMES = { '🥇': 'Gold', '🥈': 'Silver', '🥉': 'Bronze', '🏅': 'Medal' };
+
 // Can this browser hand an image file to the OS share sheet?
 function canShareFiles() {
   if (typeof navigator === 'undefined' || !navigator.canShare || typeof File === 'undefined') return false;
@@ -53,9 +55,9 @@ export default function EndCard({ won, foundCount, totalWords, score, meldsLeft,
             ? meldsLeft === 4 ? 'All five, not a meld wasted.' : `All five found · ${meldsLeft} ${meldsLeft === 1 ? 'meld' : 'melds'} to spare`
             : `Found ${foundCount} of ${totalWords} — the rest are below.`}
         </p>
-        <div className="font-slab text-[44px] font-bold leading-none text-coral mb-1">{score}</div>
-        <p className="text-[11px] tracking-[0.16em] uppercase text-muted font-bold m-0 mb-4">points</p>
-        {emberEarned && (
+        {/* One hero spot: the Ember on a flawless day, otherwise the
+            medal (or words found on a loss) and the day's sticker. */}
+        {emberEarned ? (
           <div
             className="flex flex-col items-center mb-3 animate-flyin-slow"
             style={{ animationDelay: '450ms', animationFillMode: 'both' }}
@@ -66,44 +68,38 @@ export default function EndCard({ won, foundCount, totalWords, score, meldsLeft,
             <span className="text-[11px] tracking-[0.16em] uppercase font-bold text-coral-deep mt-1.5">Ember earned</span>
             <span className="text-[12px] text-muted mt-0.5">Tomorrow&rsquo;s hint is free</span>
           </div>
-        )}
-        <p className="text-[14px] text-ink-soft m-0 mb-1">
-          Streak <b>{stats.currentStreak}</b> &middot; best <b>{stats.longestStreak}</b>
-        </p>
-        <p className="text-[12px] text-muted m-0 mb-4">
-          Played {stats.gamesPlayed} &middot; won {stats.gamesWon}
-          {stats.gamesPlayed > 0 && ` (${Math.round((stats.gamesWon / stats.gamesPlayed) * 100)}%)`}
-        </p>
-        {/* The result at a glance, the same stack the share carries. The
-            full card image is only drawn for sharing, never shown here. */}
-        <div className="w-fit min-w-[210px] mx-auto mb-4 py-3 px-5 rounded-2xl bg-white/60 border border-dashed border-tile-edge flex flex-col items-center gap-1.5">
-          <div className="text-[22px] leading-none tracking-[0.08em]">
-            {shareResult.medal && <span className="mr-1.5">{shareResult.medal.emoji}</span>}
-            {'🧩'.repeat(shareResult.foundCount)}
+        ) : (
+          <div
+            className="flex flex-col items-center mb-3 animate-flyin-slow"
+            style={{ animationDelay: '450ms', animationFillMode: 'both' }}
+          >
+            <span className={`w-12 h-12 rounded-full bg-coral-mist border border-[#F0C9BE] flex items-center justify-center ${shareResult.medal ? 'text-[26px]' : 'text-[16px]'} leading-none font-slab font-bold text-ink`}>
+              {shareResult.medal ? shareResult.medal.emoji : `${foundCount}/${totalWords}`}
+            </span>
+            <span className="text-[11px] tracking-[0.16em] uppercase font-bold text-coral-deep mt-1.5">
+              {shareResult.medal ? `${MEDAL_NAMES[shareResult.medal.emoji]} · ${shareResult.moves} moves` : 'Words found'}
+            </span>
+            <span className="text-[12px] text-muted mt-0.5">
+              {shareResult.sticker.emoji} {shareResult.sticker.text ?? shareResult.sticker.label}
+            </span>
           </div>
-          {shareResult.costs.length > 0 && (
-            <div className="text-[15px] leading-none tracking-[0.12em]">
-              {shareResult.costs.map(c => (c === 'x' ? '❌' : '💡')).join('')}
-            </div>
-          )}
-          <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-full bg-coral-mist border border-[#F0C9BE] px-3 py-1 text-[13px] font-semibold text-ink">
-            {shareResult.sticker.emoji} {shareResult.sticker.label}
-          </span>
-          <span className="text-[12px] text-muted">
-            {shareResult.won
-              ? `${shareResult.totalWords} words · ${shareResult.moves} moves`
-              : `${shareResult.foundCount} of ${shareResult.totalWords} words`}
-          </span>
-        </div>
+        )}
+        <p className="text-[13px] text-muted m-0 mb-5">
+          <b className="text-ink-soft">{score}</b> pts &middot; streak <b className="text-ink-soft">{stats.currentStreak}</b> &middot; best <b className="text-ink-soft">{stats.longestStreak}</b>
+        </p>
         <button className={`${PRIMARY_BTN} text-lg px-6 py-3`} onClick={() => onShare(card?.blob)}>
-          {filesOk ? 'Share' : 'Save card'}
+          {filesOk ? 'Share result' : 'Save card'}
         </button>
-        <button
-          className="mt-3 mx-auto block bg-transparent border-none cursor-pointer text-[13px] font-semibold text-muted underline underline-offset-2 hover:text-ink-soft"
-          onClick={onCopy}
-        >
-          Copy as text
-        </button>
+        {/* Phones send the card and the text together through the share
+            sheet; copying is only offered where that isn't possible. */}
+        {!filesOk && (
+          <button
+            className="mt-3 mx-auto block bg-transparent border-none cursor-pointer text-[13px] font-semibold text-muted underline underline-offset-2 hover:text-ink-soft"
+            onClick={onCopy}
+          >
+            Copy as text
+          </button>
+        )}
       </div>
     </>
   );
