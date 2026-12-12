@@ -368,7 +368,9 @@ export default function GameBoard({ puzzle, now, ephemeral, practice, mountToast
     if (!withFile && !canNativeShare()) return copyResult();
     try {
       await navigator.share(withFile
-        ? { files: [file], text: `${shareText}\n${SHARE_URL}` }
+        // No link alongside the card: Messages and WhatsApp would turn it into
+        // a second, link-preview image. The card itself carries the address.
+        ? { files: [file], text: shareText }
         : { text: shareText, url: SHARE_URL });
       if (!ephemeral) track('share', { method: withFile ? 'image' : 'native', day: puzzle.day });
     } catch (err) {
